@@ -1,1 +1,555 @@
- 
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign Language to English</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #162033;
+      --muted: #657286;
+      --paper: #f3f6fb;
+      --panel: #ffffff;
+      --line: #dce3ee;
+      --teal: #168f89;
+      --amber: #c98224;
+      --blue: #315fd2;
+      --rose: #b43e5f;
+      --stage: #101826;
+      --shadow: 0 20px 50px rgba(22, 32, 51, 0.13);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        linear-gradient(180deg, #e9f0f7 0, var(--paper) 340px),
+        var(--paper);
+      color: var(--ink);
+    }
+
+    .app {
+      width: min(1220px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 26px 0;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+      margin-bottom: 20px;
+      padding: 18px 0 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.85rem, 3.4vw, 3.4rem);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--teal);
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      max-width: 680px;
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: clamp(0.98rem, 1.5vw, 1.12rem);
+      line-height: 1.55;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--ink);
+      font-weight: 850;
+      box-shadow: 0 10px 30px rgba(22, 32, 51, 0.08);
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 0 5px rgba(31, 157, 146, 0.14);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(320px, 0.72fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .video-shell,
+    .translator,
+    .guide {
+      background: var(--panel);
+      border: 1px solid rgba(220, 227, 238, 0.95);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .video-shell {
+      overflow: hidden;
+      background: var(--stage);
+    }
+
+    .stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 16px;
+      color: #eef5fb;
+      background: #111b2b;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .stage-title {
+      margin: 0;
+      font-size: 0.86rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .stage-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      min-height: 28px;
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      color: #dfe9f3;
+      font-size: 0.76rem;
+      font-weight: 850;
+    }
+
+    .video-frame {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      background: var(--stage);
+    }
+
+    .video-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 15px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: #111b2b;
+    }
+
+    .meter {
+      flex: 1;
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .meter span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), var(--amber));
+      transition: width 180ms ease;
+    }
+
+    .current {
+      min-width: 112px;
+      font-size: 0.95rem;
+      color: #e7eef6;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .side {
+      display: grid;
+      gap: 18px;
+    }
+
+    .translator {
+      padding: 18px;
+    }
+
+    .label {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 850;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .sentence {
+      min-height: 180px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        linear-gradient(180deg, #ffffff, #f8fbff);
+      font-size: clamp(1.28rem, 2vw, 1.62rem);
+      font-weight: 750;
+      line-height: 1.38;
+      overflow-wrap: anywhere;
+    }
+
+    .placeholder {
+      color: var(--muted);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: var(--blue);
+      color: white;
+      font: inherit;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: white;
+      border-color: var(--line);
+      color: var(--ink);
+    }
+
+    button:hover {
+      filter: brightness(0.97);
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(53, 101, 216, 0.25);
+      outline-offset: 2px;
+    }
+
+    .button-icon {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex: 0 0 auto;
+    }
+
+    .guide {
+      padding: 16px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      min-height: 78px;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 10px 24px rgba(22, 32, 51, 0.08);
+    }
+
+    .stat-value {
+      margin: 0;
+      color: var(--ink);
+      font-size: 1.3rem;
+      font-weight: 950;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 850;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .sign-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .sign {
+      min-height: 48px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcff;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .sign:nth-child(3n + 1) {
+      border-color: rgba(22, 143, 137, 0.35);
+    }
+
+    .sign:nth-child(3n + 2) {
+      border-color: rgba(201, 130, 36, 0.35);
+    }
+
+    .sign:nth-child(3n) {
+      border-color: rgba(180, 62, 95, 0.3);
+    }
+
+    .history {
+      min-height: 28px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 860px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .status {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .app {
+        width: min(100% - 20px, 1180px);
+        padding: 12px 0;
+      }
+
+      .video-footer,
+      .actions {
+        grid-template-columns: 1fr;
+      }
+
+      .video-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .current {
+        text-align: left;
+      }
+
+      .sign-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .stage-top {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .stage-pills {
+        justify-content: flex-start;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="header-copy">
+        <p class="eyebrow">Computer vision demo</p>
+        <h1>Sign Language to English</h1>
+        <p class="subtitle">A webcam translator built with Python, OpenCV, Flask, and MediaPipe hand landmarks.</p>
+      </div>
+      <div class="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="connection">Camera stream ready</span>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <div class="video-shell">
+        <div class="stage-top">
+          <p class="stage-title">Live recognition</p>
+          <div class="stage-pills" aria-label="Demo details">
+            <span class="pill">OpenCV</span>
+            <span class="pill">MediaPipe</span>
+            <span class="pill">Flask</span>
+          </div>
+        </div>
+        <img class="video-frame" src="/video_feed" alt="Live camera feed with hand landmark tracking">
+        <div class="video-footer">
+          <div class="meter" aria-label="Recognition confidence"><span id="confidenceBar"></span></div>
+          <div class="current">Sign: <span id="currentSign">Waiting</span></div>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="stats" aria-label="Recognition stats">
+          <div class="stat">
+            <p class="stat-value" id="statSign">--</p>
+            <p class="stat-label">Current sign</p>
+          </div>
+          <div class="stat">
+            <p class="stat-value" id="statConfidence">0%</p>
+            <p class="stat-label">Confidence</p>
+          </div>
+          <div class="stat">
+            <p class="stat-value">12</p>
+            <p class="stat-label">Signs</p>
+          </div>
+        </div>
+
+        <section class="translator" aria-labelledby="english-output">
+          <p class="label" id="english-output">English output</p>
+          <div class="sentence" id="sentence"><span class="placeholder">Show a sign to start translating...</span></div>
+          <div class="actions">
+            <button id="copyButton" type="button" title="Copy text">
+              <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              Copy Text
+            </button>
+            <button class="secondary" id="resetButton" type="button" title="Reset translation">
+              <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7"></path>
+                <path d="M3 4v6h6"></path>
+              </svg>
+              Reset
+            </button>
+          </div>
+        </section>
+
+        <section class="guide" aria-labelledby="supported-signs">
+          <p class="label" id="supported-signs">Supported signs</p>
+          <div class="sign-grid">
+            <div class="sign">A</div>
+            <div class="sign">B</div>
+            <div class="sign">C</div>
+            <div class="sign">I</div>
+            <div class="sign">L</div>
+            <div class="sign">O</div>
+            <div class="sign">V</div>
+            <div class="sign">W</div>
+            <div class="sign">Y</div>
+            <div class="sign">Space</div>
+            <div class="sign">Delete</div>
+            <div class="sign">Wait</div>
+          </div>
+          <div class="history" id="history">Recent signs will appear here.</div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const currentSign = document.getElementById("currentSign");
+    const sentence = document.getElementById("sentence");
+    const history = document.getElementById("history");
+    const confidenceBar = document.getElementById("confidenceBar");
+    const connection = document.getElementById("connection");
+    const resetButton = document.getElementById("resetButton");
+    const copyButton = document.getElementById("copyButton");
+    const statSign = document.getElementById("statSign");
+    const statConfidence = document.getElementById("statConfidence");
+
+    async function refreshState() {
+      try {
+        const response = await fetch("/api/state", { cache: "no-store" });
+        const data = await response.json();
+        const confidence = Math.round((data.confidence || 0) * 100);
+        currentSign.textContent = data.currentSign || "Waiting";
+        statSign.textContent = data.currentSign || "--";
+        statConfidence.textContent = `${confidence}%`;
+        confidenceBar.style.width = `${confidence}%`;
+        sentence.textContent = data.sentence || "Show a sign to start translating...";
+        sentence.classList.toggle("placeholder", !data.sentence);
+        history.textContent = data.history && data.history.length
+          ? `Recent: ${data.history.join("  ")}`
+          : "Recent signs will appear here.";
+        connection.textContent = "Camera stream ready";
+      } catch (error) {
+        connection.textContent = "Waiting for server";
+      }
+    }
+
+    resetButton.addEventListener("click", async () => {
+      await fetch("/api/reset", { method: "POST" });
+      await refreshState();
+    });
+
+    copyButton.addEventListener("click", async () => {
+      const text = sentence.classList.contains("placeholder") ? "" : sentence.textContent;
+      await navigator.clipboard.writeText(text);
+      copyButton.textContent = "Copied";
+      window.setTimeout(() => {
+        copyButton.textContent = "Copy Text";
+      }, 900);
+    });
+
+    window.setInterval(refreshState, 300);
+    refreshState();
+  </script>
+</body>
+</html>
